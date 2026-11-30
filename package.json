@@ -1,0 +1,60 @@
+{
+  "name": "savtxt",
+  "productName": "SavTxt",
+  "version": "2.2.3",
+  "description": "SavTxt: an offline, encrypted notebook for Windows",
+  "author": {
+    "name": "Chandan Digital",
+    "url": "https://chandandigital.com/"
+  },
+  "homepage": "https://chandandigital.com/",
+  "license": "MIT",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/",
+    "dist": "electron-builder --win nsis",
+    "keygen": "node scripts/keygen.js",
+    "release": "npm run dist && node scripts/sign.js"
+  },
+  "build": {
+    "appId": "com.savtxt.desktop",
+    "productName": "SavTxt",
+    "copyright": "Copyright © 2026 Chandan Digital",
+    "files": [
+      "package.json",
+      "LICENSE",
+      "main.js",
+      "preload.js",
+      "vault.js",
+      "update.js",
+      "backup.js",
+      "update-pub.pem",
+      "build/icon.ico",
+      "build/icon.png",
+      "index.html",
+      "style.css",
+      "app.js"
+    ],
+    "electronFuses": {
+      "runAsNode": false,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false,
+      "enableEmbeddedAsarIntegrityValidation": true,
+      "onlyLoadAppFromAsar": true
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "license": "LICENSE"
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0"
+  }
+}

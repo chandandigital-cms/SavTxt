@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta content="width=device-width, initial-scale=1" name="viewport">
+  <!-- offline only: nothing may load from the network, scripts only from this app -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>SavTxt</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="locked">
+
+<!-- the SavTxt mark: a note page with a brass padlock. Same drawing as build/icon.svg -->
+<svg aria-hidden="true" class="art" height="0" style="position:absolute" width="0">
+  <symbol id="mark" viewBox="0 0 512 512">
+    <circle cx="256" cy="256" r="254" fill="#c99a3e"/>
+  <g transform="translate(256 256) scale(0.9) translate(-290 -284)">
+    <path d="M152 96h148l84 84v220a32 32 0 0 1-32 32H152a32 32 0 0 1-32-32V128a32 32 0 0 1 32-32z" fill="#fbf8f2"/>
+    <path d="M300 96v52a32 32 0 0 0 32 32h52z" fill="#dccfb6"/>
+    <rect fill="#1c1c1e" height="22" rx="11" width="132" x="164" y="204"/>
+    <rect fill="#b3a68f" height="18" rx="9" width="168" x="164" y="248"/>
+    <rect fill="#b3a68f" height="18" rx="9" width="104" x="164" y="286"/>
+    <circle cx="360" cy="372" fill="#c99a3e" r="100"/>
+    <path d="M326 360v-24a34 34 0 0 1 68 0v24" fill="none" stroke="#1c1c1e" stroke-linecap="round" stroke-width="22"/>
+    <rect fill="#1c1c1e" height="84" rx="18" width="108" x="306" y="350"/>
+    <circle cx="360" cy="384" fill="#c99a3e" r="11"/>
+    <rect fill="#c99a3e" height="24" rx="6" width="12" x="354" y="388"/>
+  </g>
+  </symbol>
+</svg>
+
+<!-- ================= LOCK SCREEN ================= -->
+<div id="lock">
+  <div class="ls-card">
+    <svg aria-hidden="true" class="art ls-art" viewBox="0 0 512 512"><use href="#mark"/></svg>
+    <h1>SavTxt</h1>
+    <p class="ls-sub">Private notes, encrypted on this PC</p>
+
+    <div id="ls-setup" hidden>
+      <p class="pb-help">Choose a master password. It encrypts every note and folder with AES-256. <b>There is no recovery:</b> if you forget it, nobody can open your notes, not even you. A short sentence you will remember works best.</p>
+      <span class="pb-pwrap">
+        <input aria-label="Master password" id="ls-new" placeholder="Master password, 8 or more characters" type="password">
+        <button aria-label="Show or hide the password" class="pb-eye" data-eye="ls-new" type="button"><svg class="on2" viewBox="0 0 24 24"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg><svg class="off" viewBox="0 0 24 24"><path d="M17.9 17.9A10.6 10.6 0 0 1 12 19c-7 0-11-7-11-7a19 19 0 0 1 5.1-5.9"/><path d="M9.9 4.2A10.9 10.9 0 0 1 12 4c7 0 11 7 11 7a19 19 0 0 1-2.2 3.2"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="M2 2l20 20"/></svg></button>
+      </span>
+      <span class="pb-pwrap">
+        <input aria-label="Master password again" id="ls-new2" placeholder="Type it again" type="password">
+        <button aria-label="Show or hide the password" class="pb-eye" data-eye="ls-new2" type="button"><svg class="on2" viewBox="0 0 24 24"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg><svg class="off" viewBox="0 0 24 24"><path d="M17.9 17.9A10.6 10.6 0 0 1 12 19c-7 0-11-7-11-7a19 19 0 0 1 5.1-5.9"/><path d="M9.9 4.2A10.9 10.9 0 0 1 12 4c7 0 11 7 11 7a19 19 0 0 1-2.2 3.2"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="M2 2l20 20"/></svg></button>
+      </span>
+      <button class="pb-btn" id="ls-create" type="button">Create my vault</button>
+    </div>
+
+    <div id="ls-unlock" hidden>
+      <span class="pb-pwrap">
+        <input aria-label="Master password" id="ls-pass" placeholder="Master password" type="password">
+        <button aria-label="Show or hide the password" class="pb-eye" data-eye="ls-pass" type="button"><svg class="on2" viewBox="0 0 24 24"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg><svg class="off" viewBox="0 0 24 24"><path d="M17.9 17.9A10.6 10.6 0 0 1 12 19c-7 0-11-7-11-7a19 19 0 0 1 5.1-5.9"/><path d="M9.9 4.2A10.9 10.9 0 0 1 12 4c7 0 11 7 11 7a19 19 0 0 1-2.2 3.2"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="M2 2l20 20"/></svg></button>
+      </span>
+      <button class="pb-btn" id="ls-go" type="button">Unlock</button>
+    </div>
+
+    <p class="ls-msg" id="ls-msg" role="alert"></p>
+    <p class="ls-foot">AES-256-GCM &middot; scrypt &middot; offline &middot; <span id="ls-ver"></span></p>
+  </div>
+</div>
+
+<!-- ================= NOTEBOOK ================= -->
+<div id="app">
+  <header class="pb-head">
+    <div class="pb-head-in">
+      <span class="pb-brand">
+        <svg aria-hidden="true" class="art" viewBox="0 0 512 512"><use href="#mark"/></svg>
+        <span>SavTxt</span>
+      </span>
+      <div class="pb-panes">
+        <button aria-label="Show or hide folders" aria-pressed="true" id="nav-folders" title="Show or hide folders (Ctrl + \)">
+          <svg viewBox="0 0 24 24"><rect height="18" rx="2" width="18" x="3" y="3"/><path d="M9 3v18"/></svg>
+        </button>
+        <button aria-label="Show or hide the note list" aria-pressed="true" id="nav-notes" title="Show or hide the note list (Ctrl + \)">
+          <svg viewBox="0 0 24 24"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>
+        </button>
+      </div>
+      <input aria-label="Search notes" class="pb-search" id="search" placeholder="Search" title="Search all notes (Ctrl + F)" type="search">
+      <nav class="pb-nav">
+        <button id="nav-new" title="New note (Ctrl + N)">
+          <svg viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+          <span class="lbl">New note</span>
+        </button>
+        <button aria-label="Switch between light and dark" id="nav-theme" title="Light or dark">
+          <svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        </button>
+        <button id="nav-lock" title="Lock now (Ctrl + L)">
+          <svg viewBox="0 0 24 24"><rect height="11" rx="2" width="18" x="3" y="11"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span class="lbl">Lock</span>
+        </button>
+        <div class="pb-dd" id="dd-tools">
+          <button aria-label="Tools menu" id="nav-tools" title="Tools">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg>
+          </button>
+          <div class="pb-dd-menu">
+            <button class="pb-dd-item" id="mi-import">
+              <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>
+              Import text files
+            </button>
+            <button class="pb-dd-item" id="mi-backup">
+              <svg viewBox="0 0 24 24"><rect height="14" rx="2" width="18" x="3" y="7"/><path d="M8 7V5a4 4 0 0 1 8 0v2"/><path d="M12 11v6"/><path d="M9 14l3 3 3-3"/></svg>
+              Back up everything&hellip;
+            </button>
+            <button class="pb-dd-item" id="mi-restore">
+              <svg viewBox="0 0 24 24"><rect height="14" rx="2" width="18" x="3" y="7"/><path d="M8 7V5a4 4 0 0 1 8 0v2"/><path d="M12 17v-6"/><path d="M9 14l3-3 3 3"/></svg>
+              Restore from backup&hellip;
+            </button>
+            <button class="pb-dd-item" id="mi-pass">
+              <svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M10.8 12.2L20 3"/><path d="M17 6l3 3"/></svg>
+              Change master password
+            </button>
+            <button class="pb-dd-item" id="mi-reveal">
+              <svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+              Show vault folder (for backup)
+            </button>
+            <button class="pb-dd-item" id="mi-update">
+              <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
+              Install update&hellip;
+            </button>
+            <button class="pb-dd-item" id="mi-prefs">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M4 12H2M22 12h-2M12 4V2M12 22v-2M6 6L4.5 4.5M19.5 19.5L18 18M18 6l1.5-1.5M4.5 19.5L6 18"/></svg>
+              Preferences
+            </button>
+            <button class="pb-dd-item" id="mi-outline">
+              <svg viewBox="0 0 24 24"><path d="M4 6h16"/><path d="M7 12h13"/><path d="M10 18h10"/></svg>
+              Heading outline
+            </button>
+            <button class="pb-dd-item" id="mi-stats">
+              <svg viewBox="0 0 24 24"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
+              Text statistics
+            </button>
+            <button class="pb-dd-item" id="mi-keys">
+              <svg viewBox="0 0 24 24"><rect height="12" rx="2" width="20" x="2" y="6"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8"/></svg>
+              Keyboard shortcuts
+            </button>
+            <button class="pb-dd-item" id="mi-about">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+              About and security
+            </button>
+          </div>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <div class="nb">
+    <!-- folders -->
+    <aside class="nb-folders">
+      <div class="nb-h">
+        <span class="grow">Folders</span>
+        <button aria-label="New folder" class="pb-mini" id="fd-new" title="New folder (Ctrl + Shift + N)">
+          <svg viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+        </button>
+      </div>
+      <nav id="fd-list"></nav>
+    </aside>
+
+    <!-- notes in the chosen folder -->
+    <section class="nb-notes">
+      <div class="nb-h">
+        <input aria-label="Select all notes in this list" class="sel-box" id="nl-all" title="Select all (Ctrl + A)" type="checkbox">
+        <span class="grow" id="nl-title">All notes</span>
+        <button class="pb-mini" hidden id="nl-empty-trash">Empty trash</button>
+        <button aria-label="New note here" class="pb-mini" id="nl-new" title="New note in this folder (Ctrl + N)">
+          <svg viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+        </button>
+      </div>
+      <div class="nl-bulk" hidden id="nl-bulk" role="toolbar" aria-label="Selected notes">
+        <span class="grow" id="nl-count" aria-live="polite"></span>
+        <button class="pb-tool" id="bk-move" title="Move to folder (Ctrl + Shift + M)">
+          <svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M10 13h6"/><path d="M13 10l3 3-3 3"/></svg>
+          Move
+        </button>
+        <button class="pb-tool" id="bk-trash" title="Move to Trash (Delete)">
+          <svg viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+          Delete
+        </button>
+        <button class="pb-tool" id="bk-restore" title="Restore from Trash">
+          <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+          Restore
+        </button>
+        <button class="pb-tool danger" id="bk-purge" title="Delete permanently (Delete)">Delete forever</button>
+        <button aria-label="Clear selection" class="pb-tool icon" id="bk-clear" title="Clear selection (Esc)">
+          <svg viewBox="0 0 24 24"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <ul class="pb-list" id="nl-list"></ul>
+    </section>
+
+    <!-- the open note -->
+    <section class="nb-editor" id="nt-pane">
+      <div class="nt-empty">
+        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+        <p>Pick a note, or press <kbd>Ctrl</kbd> <kbd>N</kbd> for a new one</p>
+      </div>
+
+      <div class="nt-body">
+        <div class="nt-trashbar">
+          <span>This note is in Trash</span>
+          <button class="pb-btn ghost" id="nt-restore">Restore</button>
+          <button class="pb-btn danger" id="nt-purge">Delete forever</button>
+        </div>
+
+        <input aria-label="Note title" id="nt-title" maxlength="120" placeholder="Untitled" type="text">
+
+        <div class="nt-bar">
+          <select aria-label="Folder for this note" id="nt-folder" title="Move to folder"></select>
+          <div class="pb-modes" id="ed-modes">
+            <button data-mode="text" title="Plain text">Text</button>
+            <button data-mode="rich" title="Formatted article">Article</button>
+          </div>
+          <span class="grow"></span>
+          <button class="pb-tool" id="nt-read-btn" title="Read view (Ctrl + E)">
+            <svg viewBox="0 0 24 24"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg>
+            <span id="nt-read-lbl">Read</span>
+          </button>
+          <button aria-label="Pin to the top" class="pb-tool icon" id="nt-pin" title="Pin to the top">
+            <svg viewBox="0 0 24 24"><path d="M12 17v5"/><path d="M9 3h6l-1 7 4 3v2H6v-2l4-3z"/></svg>
+          </button>
+          <button aria-label="Copy" class="pb-tool icon" id="nt-copy" title="Copy (Alt + C)">
+            <svg viewBox="0 0 24 24"><rect height="13" rx="2" width="13" x="9" y="9"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          </button>
+          <button aria-label="Export an unencrypted copy" class="pb-tool icon" id="nt-export" title="Export an unencrypted copy as a file">
+            <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
+          </button>
+          <button aria-label="Print" class="pb-tool icon" id="nt-print" title="Print or save as PDF (Ctrl + P)">
+            <svg viewBox="0 0 24 24"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/></svg>
+          </button>
+          <button aria-label="Move to Trash" class="pb-tool icon" id="nt-trash" title="Move to Trash">
+            <svg viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+          </button>
+        </div>
+
+        <div class="pb-rtb" id="rich-toolbar">
+          <div class="pb-bf" id="blockfmt-dd">
+            <button aria-expanded="false" aria-haspopup="true" class="pb-bf-btn" id="blockfmt-btn" title="Paragraph and heading style" type="button">
+              <span id="blockfmt-label">Paragraph</span>
+              <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <div class="pb-bf-menu" id="blockfmt-menu">
+              <button class="pb-bf-item p on" data-block="p" title="Alt + 0" type="button">Paragraph</button>
+              <button class="pb-bf-item h1" data-block="h1" title="Alt + 1" type="button">Heading 1</button>
+              <button class="pb-bf-item h2" data-block="h2" title="Alt + 2" type="button">Heading 2</button>
+              <button class="pb-bf-item h3" data-block="h3" title="Alt + 3" type="button">Heading 3</button>
+              <button class="pb-bf-item h4" data-block="h4" title="Alt + 4" type="button">Heading 4</button>
+              <button class="pb-bf-item h5" data-block="h5" title="Alt + 5" type="button">Heading 5</button>
+              <button class="pb-bf-item h6" data-block="h6" title="Alt + 6" type="button">Heading 6</button>
+            </div>
+          </div>
+          <span class="sep"></span>
+          <button aria-label="Bold" class="pb-rb" data-cmd="bold" title="Bold (Ctrl + B)"><span class="bd">B</span></button>
+          <button aria-label="Italic" class="pb-rb" data-cmd="italic" title="Italic (Ctrl + I)"><span class="it">I</span></button>
+          <button aria-label="Text colour and highlight" class="pb-rb" id="rb-color" title="Text colour and highlight">
+            <svg viewBox="0 0 24 24"><path d="M5 18h14"/><path d="M8 14L12 4l4 10"/><path d="M9.2 11.5h5.6"/></svg>
+          </button>
+          <span class="sep"></span>
+          <button aria-label="Bullet list" class="pb-rb" data-cmd="insertUnorderedList" title="Bullet list">
+            <svg viewBox="0 0 24 24"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>
+          </button>
+          <button aria-label="Numbered list" class="pb-rb" data-cmd="insertOrderedList" title="Numbered list">
+            <svg viewBox="0 0 24 24"><path d="M10 6h11"/><path d="M10 12h11"/><path d="M10 18h11"/><path d="M4 6h1v4"/><path d="M4 10h2"/><path d="M6 18H4c0-1 2-2 2-3a1 1 0 0 0-2 0"/></svg>
+          </button>
+          <span class="sep"></span>
+          <button aria-label="Insert link" class="pb-rb" id="rb-link" title="Insert link (Ctrl + K)">
+            <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>
+          </button>
+          <button aria-label="Remove link" class="pb-rb" data-cmd="unlink" title="Remove link">
+            <svg viewBox="0 0 24 24"><path d="M18.8 12.7l1.7-1.7a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M5.2 11.3l-1.7 1.7a5 5 0 0 0 7 7l1.7-1.7"/><path d="M2 2l20 20"/></svg>
+          </button>
+          <span class="sep"></span>
+          <button aria-label="Quote block" class="pb-rb" data-block="blockquote" title="Quote">
+            <svg viewBox="0 0 24 24"><path d="M6 17h3l2-4V7H5v6h3z"/><path d="M15 17h3l2-4V7h-6v6h3z"/></svg>
+          </button>
+          <button aria-label="Code block" class="pb-rb" data-block="pre" title="Code block">
+            <svg viewBox="0 0 24 24"><path d="M16 18l6-6-6-6"/><path d="M8 6l-6 6 6 6"/></svg>
+          </button>
+          <button aria-label="Insert table" class="pb-rb" id="rb-table" title="Insert table">
+            <svg viewBox="0 0 24 24"><rect height="16" rx="2" width="18" x="3" y="4"/><path d="M3 10h18"/><path d="M3 15h18"/><path d="M9 4v16"/><path d="M15 4v16"/></svg>
+          </button>
+          <button aria-label="Insert divider line" class="pb-rb" id="rb-hr" title="Divider line">
+            <svg viewBox="0 0 24 24"><path d="M3 12h18"/></svg>
+          </button>
+          <button aria-label="Clear formatting" class="pb-rb" id="rb-clean" title="Clear formatting">
+            <svg viewBox="0 0 24 24"><path d="M4 7V5h16v2"/><path d="M9 20h6"/><path d="M12 5v15"/><path d="M18 14l4 4"/><path d="M22 14l-4 4"/></svg>
+          </button>
+          <span class="sep"></span>
+          <button aria-label="Edit the HTML directly" class="pb-rb" id="rb-html" title="Edit the HTML directly"><span class="mn">&lt;/&gt;</span></button>
+        </div>
+
+        <div class="pb-tbl" id="table-toolbar">
+          <span class="lbl2">Table</span>
+          <button class="pb-rb wide" data-tbl="rowAbove" title="Insert a row above">Row above</button>
+          <button class="pb-rb wide" data-tbl="rowBelow" title="Insert a row below">Row below</button>
+          <button class="pb-rb wide" data-tbl="colLeft" title="Insert a column to the left">Col left</button>
+          <button class="pb-rb wide" data-tbl="colRight" title="Insert a column to the right">Col right</button>
+          <span class="sep"></span>
+          <button class="pb-rb wide" data-tbl="header" title="Turn the first row into a header row">Header row</button>
+          <span class="sep"></span>
+          <button class="pb-rb wide" data-tbl="delRow" title="Delete this row">Delete row</button>
+          <button class="pb-rb wide" data-tbl="delCol" title="Delete this column">Delete column</button>
+          <button class="pb-rb wide" data-tbl="delTable" title="Delete the whole table">Delete table</button>
+        </div>
+
+        <div class="pb-seo" id="seo-strip">
+          <input aria-label="Main keyword for density check" id="seo-kw" placeholder="Main keyword, to check density" type="text">
+          <span id="seo-out">Type a keyword to see how often it is used.</span>
+        </div>
+
+        <textarea aria-label="Note text" id="pb-editor" placeholder="Start writing. Every change is encrypted and saved on this PC." spellcheck="true"></textarea>
+        <div aria-label="Article editor" class="pb-article" contenteditable="true" data-ph="Write your article here. Pasting from Word or Google Docs keeps headings and links and drops the junk." id="pb-rich" spellcheck="true"></div>
+        <textarea aria-label="Article HTML source" id="pb-html" spellcheck="false"></textarea>
+        <div class="pb-codewrap" id="nt-read"></div>
+
+        <div class="pb-counter">
+          <span id="pb-count">0 characters, 0 words, 1 line</span>
+          <span class="nt-saved" title="Every change is encrypted before it is written to disk">
+            <svg viewBox="0 0 24 24"><rect height="11" rx="2" width="18" x="3" y="11"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <span id="nt-status">Saved &middot; encrypted</span>
+          </span>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<input accept=".txt,.md,.markdown,.html,.htm,.csv,.json,.log,.xml,.ini,.yaml,.yml,.js,.css,.py,.sql" hidden id="imp-file" multiple type="file">
+
+<!-- ================= PRINT AREA ================= -->
+<div class="pb-print" id="pb-print"></div>
+
+<!-- ================= TOAST ================= -->
+<div aria-live="polite" class="pb-toast" id="pb-toast" role="status"></div>
+
+<!-- ================= NEW / RENAME FOLDER ================= -->
+<div class="pb-ov" id="m-folder">
+  <div class="pb-modal">
+    <h3><span id="fd-head">New folder</span> <button aria-label="Close" class="pb-x" data-close="m-folder">&#215;</button></h3>
+    <p class="pb-help" id="fd-where"></p>
+    <div class="pb-field">
+      <input aria-label="Folder name" id="fd-name" maxlength="80" placeholder="Folder name" type="text">
+    </div>
+    <div class="pb-actions">
+      <button class="pb-btn" id="fd-save">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= MOVE TO FOLDER ================= -->
+<div class="pb-ov" id="m-move">
+  <div class="pb-modal">
+    <h3><span id="mv-head">Move notes</span> <button aria-label="Close" class="pb-x" data-close="m-move">&#215;</button></h3>
+    <p class="pb-help">Choose where they go. A note whose title is already used there gets a number added, like "Plan (2)"</p>
+    <div aria-label="Destination folder" class="mv-list" id="mv-list" role="listbox"></div>
+    <div class="pb-actions">
+      <button class="pb-btn" disabled id="mv-go">Move here</button>
+      <button class="pb-btn ghost" id="mv-cancel">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= RESTORE FROM BACKUP ================= -->
+<div class="pb-ov" id="m-restore">
+  <div class="pb-modal">
+    <h3>Restore from backup <button aria-label="Close" class="pb-x" data-close="m-restore">&#215;</button></h3>
+    <p class="pb-help" id="rs-summary"></p>
+    <div class="pb-field">
+      <label for="rs-pass">Backup password</label>
+      <span class="pb-pwrap"><input autocomplete="off" id="rs-pass" type="password"><button aria-label="Show or hide the password" class="pb-eye" data-eye="rs-pass" type="button"><svg class="on2" viewBox="0 0 24 24"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg><svg class="off" viewBox="0 0 24 24"><path d="M17.9 17.9A10.6 10.6 0 0 1 12 19c-7 0-11-7-11-7a19 19 0 0 1 5.1-5.9"/><path d="M9.9 4.2A10.9 10.9 0 0 1 12 4c7 0 11 7 11 7a19 19 0 0 1-2.2 3.2"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="M2 2l20 20"/></svg></button></span>
+      <div class="pb-hint">The master password that was set when this backup was made</div>
+    </div>
+    <h4>How to restore</h4>
+    <label class="rs-mode">
+      <input checked name="rs-mode" type="radio" value="merge">
+      <span><b>Merge</b><span>Add the backup's notes and folders. Nothing you have now is changed. Exact duplicates are skipped, and a note that differs from yours is kept next to it as "(restored)"</span></span>
+    </label>
+    <label class="rs-mode">
+      <input name="rs-mode" type="radio" value="replace">
+      <span><b>Replace</b><span>Make this vault match the backup. Notes that are not in the backup are removed. A recovery point of the current vault is saved first</span></span>
+    </label>
+    <div class="pb-actions">
+      <button class="pb-btn" id="rs-go">Restore</button>
+      <button class="pb-btn ghost" id="rs-cancel">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= BACKUP PROGRESS AND RESULT ================= -->
+<div class="pb-ov" id="m-progress">
+  <div aria-live="polite" class="pb-modal" role="status">
+    <h3 id="pg-head">Working</h3>
+    <progress class="pb-progress" id="pg-bar" max="1" value="0"></progress>
+    <p class="pb-help" id="pg-text"></p>
+    <div class="pb-actions" hidden id="pg-actions">
+      <button class="pb-btn" id="pg-done">Done</button>
+      <button class="pb-btn ghost" hidden id="pg-reveal">Show in folder</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= INSTALL UPDATE ================= -->
+<div class="pb-ov" id="m-update">
+  <div class="pb-modal">
+    <h3>Install update <button aria-label="Close" class="pb-x" data-close="m-update">&#215;</button></h3>
+    <p class="pb-help" id="up-text"></p>
+    <p class="pb-help">Your notes are not touched. The vault locks, the installer opens, and you unlock SavTxt again when it finishes.</p>
+    <div class="pb-actions">
+      <button class="pb-btn" id="up-go">Install and restart</button>
+      <button class="pb-btn ghost" id="up-cancel">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= CHANGE PASSWORD ================= -->
+<div class="pb-ov" id="m-pass">
+  <div class="pb-modal">
+    <h3>Change master password <button aria-label="Close" class="pb-x" data-close="m-pass">&#215;</button></h3>
+    <p class="pb-help">Your notes stay as they are. Only the key that unlocks them is re-wrapped with the new password.</p>
+    <div class="pb-field">
+      <label for="pw-old">Current password</label>
+      <span class="pb-pwrap"><input id="pw-old" type="password"><button aria-label="Show or hide the password" class="pb-eye" data-eye="pw-old" type="button"><svg class="on2" viewBox="0 0 24 24"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg><svg class="off" viewBox="0 0 24 24"><path d="M17.9 17.9A10.6 10.6 0 0 1 12 19c-7 0-11-7-11-7a19 19 0 0 1 5.1-5.9"/><path d="M9.9 4.2A10.9 10.9 0 0 1 12 4c7 0 11 7 11 7a19 19 0 0 1-2.2 3.2"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="M2 2l20 20"/></svg></button></span>
+    </div>
+    <div class="pb-field">
+      <label for="pw-new">New password</label>
+      <span class="pb-pwrap"><input id="pw-new" type="password"><button aria-label="Show or hide the password" class="pb-eye" data-eye="pw-new" type="button"><svg class="on2" viewBox="0 0 24 24"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg><svg class="off" viewBox="0 0 24 24"><path d="M17.9 17.9A10.6 10.6 0 0 1 12 19c-7 0-11-7-11-7a19 19 0 0 1 5.1-5.9"/><path d="M9.9 4.2A10.9 10.9 0 0 1 12 4c7 0 11 7 11 7a19 19 0 0 1-2.2 3.2"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="M2 2l20 20"/></svg></button></span>
+    </div>
+    <div class="pb-field">
+      <label for="pw-new2">New password again</label>
+      <span class="pb-pwrap"><input id="pw-new2" type="password"><button aria-label="Show or hide the password" class="pb-eye" data-eye="pw-new2" type="button"><svg class="on2" viewBox="0 0 24 24"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg><svg class="off" viewBox="0 0 24 24"><path d="M17.9 17.9A10.6 10.6 0 0 1 12 19c-7 0-11-7-11-7a19 19 0 0 1 5.1-5.9"/><path d="M9.9 4.2A10.9 10.9 0 0 1 12 4c7 0 11 7 11 7a19 19 0 0 1-2.2 3.2"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="M2 2l20 20"/></svg></button></span>
+    </div>
+    <div class="pb-actions">
+      <button class="pb-btn" id="pw-go">Change password</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= PREFERENCES ================= -->
+<div class="pb-ov" id="m-prefs">
+  <div class="pb-modal">
+    <h3>Preferences <button aria-label="Close" class="pb-x" data-close="m-prefs">&#215;</button></h3>
+
+    <h4>Security</h4>
+    <div class="pb-field">
+      <label for="pref-lock">Lock automatically after</label>
+      <select id="pref-lock">
+        <option value="0">Never</option>
+        <option value="1">1 minute idle</option>
+        <option value="5">5 minutes idle</option>
+        <option value="15">15 minutes idle</option>
+        <option value="30">30 minutes idle</option>
+      </select>
+      <div class="pb-hint">The vault also locks when you lock Windows or the PC goes to sleep.</div>
+    </div>
+
+    <h4>Appearance</h4>
+    <div class="pb-field">
+      <label>Theme</label>
+      <div class="pb-seg" id="seg-theme">
+        <button data-theme="device">Device</button>
+        <button data-theme="light">Light</button>
+        <button data-theme="dark">Dark</button>
+      </div>
+    </div>
+
+    <h4>Editor</h4>
+    <div class="pb-field">
+      <label for="pref-size">Font size</label>
+      <select id="pref-size">
+        <option>12</option><option>13</option><option selected="selected">14</option>
+        <option>15</option><option>16</option><option>18</option><option>20</option>
+      </select>
+    </div>
+    <div class="pb-field">
+      <label for="pref-spell">Spellcheck</label>
+      <span class="pb-sw"><input checked="checked" id="pref-spell" type="checkbox"><span class="pb-sl"></span></span>
+    </div>
+    <div class="pb-field">
+      <label for="pref-tab">Tab key inserts a tab</label>
+      <span class="pb-sw"><input checked="checked" id="pref-tab" type="checkbox"><span class="pb-sl"></span></span>
+    </div>
+    <div class="pb-field">
+      <label for="pref-wrap">Word wrap in read view</label>
+      <span class="pb-sw"><input id="pref-wrap" type="checkbox"><span class="pb-sl"></span></span>
+    </div>
+
+    <button class="pb-reset" id="pref-reset">Reset preferences</button>
+  </div>
+</div>
+
+<!-- ================= LINK ================= -->
+<div class="pb-ov" id="m-link">
+  <div class="pb-modal">
+    <h3>Insert link <button aria-label="Close" class="pb-x" data-close="m-link">&#215;</button></h3>
+    <div class="pb-field">
+      <label for="lk-text">Link text</label>
+      <input id="lk-text" placeholder="Words the reader will see" type="text">
+    </div>
+    <div class="pb-field">
+      <label for="lk-url">Web address</label>
+      <input id="lk-url" placeholder="https://example.com/page" type="text">
+      <div class="pb-hint">The app never opens it by itself. Clicking it in read view asks before opening your browser.</div>
+    </div>
+    <div class="pb-field">
+      <label for="lk-blank">Open in a new tab</label>
+      <span class="pb-sw"><input id="lk-blank" type="checkbox"><span class="pb-sl"></span></span>
+    </div>
+    <div class="pb-actions">
+      <button class="pb-btn" id="lk-save">Insert link</button>
+      <button class="pb-btn ghost" id="lk-cancel">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= TEXT COLOUR ================= -->
+<div class="pb-ov" id="m-color">
+  <div class="pb-modal">
+    <h3>Colour <button aria-label="Close" class="pb-x" data-close="m-color">&#215;</button></h3>
+    <p class="pb-help">Select some words first, then pick a colour. With nothing selected the colour applies to what you type next.</p>
+    <h4>Text colour</h4>
+    <div class="pb-swatches" id="sw-fore"></div>
+    <div class="pb-field">
+      <label for="col-fore">Any other colour</label>
+      <input id="col-fore" type="color" value="#c62a20">
+      <button class="pb-btn ghost" id="col-fore-go">Apply to text</button>
+    </div>
+    <h4>Highlight</h4>
+    <div class="pb-swatches" id="sw-back"></div>
+    <div class="pb-field">
+      <label for="col-back">Any other colour</label>
+      <input id="col-back" type="color" value="#fff3a3">
+      <button class="pb-btn ghost" id="col-back-go">Apply as highlight</button>
+    </div>
+    <div class="pb-actions">
+      <button class="pb-btn danger" id="col-clear">Remove colour</button>
+      <button class="pb-btn ghost" id="col-done">Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= INSERT TABLE ================= -->
+<div class="pb-ov" id="m-table">
+  <div class="pb-modal">
+    <h3>Insert table <button aria-label="Close" class="pb-x" data-close="m-table">&#215;</button></h3>
+    <div class="pb-field">
+      <label for="tb-rows">Rows</label>
+      <select id="tb-rows">
+        <option>1</option><option>2</option><option selected="selected">3</option>
+        <option>4</option><option>5</option><option>6</option><option>7</option>
+        <option>8</option><option>10</option><option>12</option><option>15</option><option>20</option>
+      </select>
+    </div>
+    <div class="pb-field">
+      <label for="tb-cols">Columns</label>
+      <select id="tb-cols">
+        <option>1</option><option>2</option><option selected="selected">3</option>
+        <option>4</option><option>5</option><option>6</option><option>7</option><option>8</option>
+      </select>
+    </div>
+    <div class="pb-field">
+      <label for="tb-head">First row is a header row</label>
+      <span class="pb-sw"><input checked="checked" id="tb-head" type="checkbox"><span class="pb-sl"></span></span>
+    </div>
+    <div class="pb-actions">
+      <button class="pb-btn" id="tb-go">Insert table</button>
+      <button class="pb-btn ghost" id="tb-cancel">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= HEADING OUTLINE ================= -->
+<div class="pb-ov" id="m-outline">
+  <div class="pb-modal">
+    <h3>Heading outline <button aria-label="Close" class="pb-x" data-close="m-outline">&#215;</button></h3>
+    <p class="pb-help" id="ol-summary"></p>
+    <ul class="pb-outline" id="ol-list"></ul>
+  </div>
+</div>
+
+<!-- ================= STATISTICS ================= -->
+<div class="pb-ov" id="m-stats">
+  <div class="pb-modal">
+    <h3>Text statistics <button aria-label="Close" class="pb-x" data-close="m-stats">&#215;</button></h3>
+    <div class="pb-stats">
+      <div class="pb-stat"><b id="st-words">0</b><span>Words</span></div>
+      <div class="pb-stat"><b id="st-chars">0</b><span>Characters</span></div>
+      <div class="pb-stat"><b id="st-lines">0</b><span>Lines</span></div>
+      <div class="pb-stat"><b id="st-sent">0</b><span>Sentences</span></div>
+      <div class="pb-stat"><b id="st-read">0 min</b><span>Reading time</span></div>
+      <div class="pb-stat"><b id="st-size">0 B</b><span>Size</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= SHORTCUTS ================= -->
+<div class="pb-ov" id="m-keys">
+  <div class="pb-modal">
+    <h3>Keyboard shortcuts <button aria-label="Close" class="pb-x" data-close="m-keys">&#215;</button></h3>
+    <table class="pb-keys">
+      <tr><td><kbd>Ctrl</kbd> + <kbd>N</kbd></td><td>New note</td></tr>
+      <tr><td><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>N</kbd></td><td>New folder</td></tr>
+      <tr><td><kbd>Ctrl</kbd> + <kbd>F</kbd></td><td>Search all notes</td></tr>
+      <tr><td><kbd>Ctrl</kbd> + <kbd>L</kbd></td><td>Lock the vault now</td></tr>
+      <tr><td><kbd>Ctrl</kbd> + <kbd>\</kbd></td><td>Hide or show the folder and note panes</td></tr>
+      <tr><td><kbd>Ctrl</kbd> + <kbd>A</kbd></td><td>Select every note in the list (outside the editor)</td></tr>
+      <tr><td><kbd>Ctrl</kbd> + click, <kbd>Shift</kbd> + click</td><td>Select one more note, or a range</td></tr>
+      <tr><td><kbd>Delete</kbd></td><td>Move the selected notes to Trash, or delete them forever when in Trash</td></tr>
+      <tr><td><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>M</kbd></td><td>Move the selected notes, or the open note, to a folder</td></tr>
+      <tr><td><kbd>Ctrl</kbd> + <kbd>S</kbd></td><td>Save now (it also saves by itself)</td></tr>
+      <tr><td><kbd>Ctrl</kbd> + <kbd>E</kbd></td><td>Switch between edit and read view</td></tr>
+      <tr><td><kbd>Ctrl</kbd> + <kbd>P</kbd></td><td>Print or save as PDF</td></tr>
+      <tr><td><kbd>Alt</kbd> + <kbd>C</kbd></td><td>Copy the note</td></tr>
+      <tr><td><kbd>Ctrl</kbd> + <kbd>K</kbd></td><td>Insert link, in Article mode</td></tr>
+      <tr><td><kbd>Alt</kbd> + <kbd>0</kbd> to <kbd>6</kbd></td><td>Paragraph, then H1 up to H6</td></tr>
+      <tr><td><kbd>Ctrl</kbd> + <kbd>B</kbd> / <kbd>I</kbd></td><td>Bold and italic</td></tr>
+      <tr><td><kbd>Ctrl</kbd> + <kbd>,</kbd></td><td>Preferences</td></tr>
+      <tr><td><kbd>Esc</kbd></td><td>Close a dialog, or clear the selection</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- ================= ABOUT ================= -->
+<div class="pb-ov" id="m-about">
+  <div class="pb-modal pb-about">
+    <h3>About and security <button aria-label="Close" class="pb-x" data-close="m-about">&#215;</button></h3>
+    <p><b>Fully offline.</b> SavTxt has no server and no account. The app blocks every network request, so nothing you write can leave this PC through it.</p>
+    <p><b>Encrypted at rest.</b> Every note and the folder list are stored as separate files encrypted with AES-256-GCM. Titles and folder names are encrypted too. Your master password is stretched with scrypt and never stored anywhere.</p>
+    <p><b>Locked when you are away.</b> The vault locks after the idle time you choose, when you lock Windows, and when the PC sleeps. Locking wipes the open notes from memory.</p>
+    <p><b>Backups.</b> Tools &rarr; Back up everything saves one .savtxt file with every note, folder and setting. It stays encrypted, opens only with the password you had when you made it, and carries checksums so a damaged or edited file is refused. Restore can merge it into your notes or replace them, and a replace always saves a recovery point first.</p>
+    <p><b>Updates.</b> An update is an installer with a matching .sig file. Tools &rarr; Install update checks that it was signed with your update key and is newer than this version, and refuses anything else. Updating never touches your notes.</p>
+    <p><b>What it cannot protect.</b> Exported files, printed pages and text you copy to the clipboard are not encrypted. Anyone who can run programs as you while the vault is unlocked can read it. Forgotten passwords cannot be recovered.</p>
+    <p class="pb-credit">
+      SavTxt <span id="ab-ver"></span> &middot; maintained and developed by
+      <a href="https://chandandigital.com/">Chandan Digital</a><br>
+      Copyright &copy; 2026 Chandan Digital &middot; Open source under the MIT License
+    </p>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- SavTxt: the note page with a padlock, centred in a brass circle. The brass circle keeps
+       the icon visible on dark and light taskbars. Flat colours so it stays clear at 16px.
+       Keep in sync with the #mark symbol in index.html. -->
+  <circle cx="256" cy="256" r="254" fill="#c99a3e"/>
+  <g transform="translate(256 256) scale(0.9) translate(-290 -284)">
+    <path d="M152 96h148l84 84v220a32 32 0 0 1-32 32H152a32 32 0 0 1-32-32V128a32 32 0 0 1 32-32z" fill="#fbf8f2"/>
+    <path d="M300 96v52a32 32 0 0 0 32 32h52z" fill="#dccfb6"/>
+    <rect fill="#1c1c1e" height="22" rx="11" width="132" x="164" y="204"/>
+    <rect fill="#b3a68f" height="18" rx="9" width="168" x="164" y="248"/>
+    <rect fill="#b3a68f" height="18" rx="9" width="104" x="164" y="286"/>
+    <circle cx="360" cy="372" fill="#c99a3e" r="100"/>
+    <path d="M326 360v-24a34 34 0 0 1 68 0v24" fill="none" stroke="#1c1c1e" stroke-linecap="round" stroke-width="22"/>
+    <rect fill="#1c1c1e" height="84" rx="18" width="108" x="306" y="350"/>
+    <circle cx="360" cy="384" fill="#c99a3e" r="11"/>
+    <rect fill="#c99a3e" height="24" rx="6" width="12" x="354" y="388"/>
+  </g>
+</svg>
