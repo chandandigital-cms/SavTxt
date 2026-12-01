@@ -44,6 +44,13 @@ Windows may show **"Windows protected your PC"** because the installer is new an
 not yet code-signed. Click **More info**, then **Run anyway**. The full source is
 in this repository if you want to check what it does.
 
+## How SavTxt protects your notes
+
+1. **Your master password never leaves your PC and is never stored.** SavTxt stretches it with scrypt, a slow key function that makes guessing passwords expensive.
+2. **Every note is encrypted with AES-256-GCM** before it is written to disk, one file per note. Titles and folder names are inside the encryption too, so the vault folder reveals nothing readable.
+3. **Tampering is detected.** If an encrypted file is changed outside the app, SavTxt refuses to open it instead of showing altered text.
+4. **The app is cut off from the network.** It loads nothing from the internet and sends nothing out, so your private notes stay on your Windows PC.
+
 ## SavTxt compared with Windows Notepad
 
 | | Windows Notepad | SavTxt |
@@ -66,22 +73,22 @@ in this repository if you want to check what it does.
 
 ## FAQ
 
-**Is SavTxt free?**
+### Is SavTxt free?
 Yes. It is free and open source under the MIT License.
 
-**Does it need internet or an account?**
+### Does it need internet or an account?
 No. It works fully offline and has no account. It never connects to a server.
 
-**Where are my notes stored?**
+### Where are my notes stored?
 In `%APPDATA%\SavTxt\vault` on your PC, as encrypted files. Without your master password they cannot be read.
 
-**What if I forget my master password?**
+### What if I forget my master password?
 The notes cannot be recovered, by design. Nobody, including the developer, can open them.
 
-**How do I move my notes to another computer?**
+### How do I move my notes to another computer?
 Tools > Back up everything creates one encrypted file. On the other PC, install SavTxt and use Tools > Restore from backup.
 
-**Is it safe to install?**
+### Is it safe to install?
 The code is public in this repository. The installer is not yet code-signed, which is why Windows shows a warning the first time.
 
 ## For developers
