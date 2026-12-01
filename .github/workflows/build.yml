@@ -1,5 +1,4 @@
-# Builds the Windows installer from this repository, so every signed release
-# can be traced back to the source code (a SignPath Foundation requirement).
+# Builds and tests the Windows installer from this repository on every push.
 name: Build
 
 on:

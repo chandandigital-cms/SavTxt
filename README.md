@@ -44,17 +44,6 @@ Windows may show **"Windows protected your PC"** because the installer is new an
 not yet code-signed. Click **More info**, then **Run anyway**. The full source is
 in this repository if you want to check what it does.
 
-## Code signing policy
-
-Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org)
-
-- Committers and reviewers: [chandandigital-cms](https://github.com/chandandigital-cms)
-- Approvers: [chandandigital-cms](https://github.com/chandandigital-cms)
-
-Every installer is built from this repository by [GitHub Actions](.github/workflows/build.yml), and each release is approved by hand before it is signed.
-
-**Privacy:** This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it.
-
 ## SavTxt compared with Windows Notepad
 
 | | Windows Notepad | SavTxt |
