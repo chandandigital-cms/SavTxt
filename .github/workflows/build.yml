@@ -1,0 +1,40 @@
+# Builds the Windows installer from this repository, so every signed release
+# can be traced back to the source code (a SignPath Foundation requirement).
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install exact dependencies
+        run: npm ci
+
+      - name: Test
+        run: npm test
+
+      - name: Build installer
+        run: npx electron-builder --win nsis --publish never
+
+      - name: Keep the installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: SavTxt-installer
+          path: dist/SavTxt Setup *.exe
+          if-no-files-found: error
