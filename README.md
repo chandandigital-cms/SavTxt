@@ -37,6 +37,27 @@ app blocks all network access, so nothing you write can leave your PC through it
 
 ## Download and install
 
+### Install with one command
+
+Open **PowerShell** and run:
+
+```powershell
+irm https://raw.githubusercontent.com/chandandigital-cms/SavTxt/main/install.ps1 | iex
+```
+
+It downloads the latest release from GitHub, checks the file against the SHA-256
+checksum GitHub publishes, installs SavTxt and opens it. Run the same command
+again later to update; your notes are kept. You can read
+[install.ps1](install.ps1) before running it.
+
+With the [GitHub CLI](https://cli.github.com/) instead:
+
+```powershell
+gh release download --repo chandandigital-cms/SavTxt --pattern "*.exe" --dir $env:TEMP --clobber; Start-Process (Get-ChildItem $env:TEMP\SavTxt*.exe | Sort-Object LastWriteTime | Select-Object -Last 1).FullName
+```
+
+### Install from the download page
+
 1. Download `SavTxt.Setup.exe` from the [latest release](https://github.com/chandandigital-cms/SavTxt/releases/latest)
 2. Run it and choose a master password. There is no password reset, so pick one you will remember
 
